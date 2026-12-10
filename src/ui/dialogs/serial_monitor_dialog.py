@@ -5,7 +5,9 @@ Raw bidirectional serial packet and command terminal dialog.
 
 from __future__ import annotations
 import datetime as dt
-from typing import Optional, Any
+import html
+import threading
+from typing import Optional, Any, List
 from PyQt6 import QtWidgets, QtCore, QtGui
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
@@ -143,7 +145,8 @@ class SerialMonitorDialog(QDialog):
             try:
                 self.core.link.send(cmd)
             except Exception as e:
-                self._append_html(f"<span style='color: #FF5252;'>[ERROR] {e}</span>")
+                safe_err = html.escape(str(e))
+                self._append_html(f"<span style='color: #FF5252;'>[ERROR] {safe_err}</span>")
 
         threading.Thread(target=_exec, daemon=True, name="SerialMonitorSend").start()
 
@@ -166,8 +169,9 @@ class SerialMonitorDialog(QDialog):
             color = "#00E676" if not self.night_mode else "#FF9999"
             prefix = "&lt;&lt;"
 
-        html = f"<span style='color: #888888;'>[{now_str}]</span> <b style='color: {color};'>{direction} {prefix}</b> <span style='color: {color};'>{line}</span>"
-        QtCore.QMetaObject.invokeMethod(self, "_append_html", QtCore.Qt.ConnectionType.QueuedConnection, QtCore.Q_ARG(str, html))
+        safe_line = html.escape(line)
+        html_msg = f"<span style='color: #888888;'>[{now_str}]</span> <b style='color: {color};'>{direction} {prefix}</b> <span style='color: {color};'>{safe_line}</span>"
+        QtCore.QMetaObject.invokeMethod(self, "_append_html", QtCore.Qt.ConnectionType.QueuedConnection, QtCore.Q_ARG(str, html_msg))
 
     @QtCore.pyqtSlot(str)
     def _append_html(self, html: str) -> None:

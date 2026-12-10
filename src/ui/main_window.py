@@ -265,11 +265,16 @@ class AstroTelescopeWindow(QMainWindow):
         if self.config.get("web_server_enabled", True):
             try:
                 from src.web_bridge import WebBridgeServer
+                web_host = str(self.config.get("web_server_host", "127.0.0.1"))
                 web_port = int(self.config.get("web_server_port", 8080))
                 web_token = str(self.config.get("web_server_token", ""))
-                self.web_server = WebBridgeServer(self.core, host="0.0.0.0", port=web_port, auth_token=web_token)
+                web_cors = str(self.config.get("web_server_cors_origin", "*"))
+                self.web_server = WebBridgeServer(
+                    self.core, host=web_host, port=web_port,
+                    auth_token=web_token, cors_origin=web_cors,
+                )
                 self.web_server.start()
-                self.log_message("INFO", f"Web Bridge API active on port {web_port}")
+                self.log_message("INFO", f"Web Bridge API active on {web_host}:{self.web_server.port}")
             except Exception as e:
                 self.log_message("WARNING", f"Web Bridge startup error: {e}")
 

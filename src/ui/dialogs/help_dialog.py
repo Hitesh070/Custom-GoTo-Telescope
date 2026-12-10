@@ -95,7 +95,7 @@ class HelpGuideDialog(QDialog):
         <tr><td><b>Direct Go To Step</b></td><td>--</td><td>Allows entering an exact step coordinate (e.g. 350) and clicking <b>Go</b> to return instantly to a known parfocal eyepiece position.</td></tr>
         <tr><td><b>Zero Focus</b></td><td>--</td><td>Calibrates the current physical focuser drawtube position as step index 0.</td></tr>
         <tr><td><b>Autofocus (V-Curve Routine)</b></td><td>--</td><td><b>Automated Star Focus:</b> Sweeps focal contrast across multiple step samples in a background routine, plots the parabolic V-curve, and automatically centers the motor at the sharpest critical focus zone (CFZ).</td></tr>
-        <tr><td><b>Tracking Rate (Sidereal, Lunar, Solar, King)</b></td><td>--</td><td><b>Multi-Rate Kinematics:</b> Selects celestial drive rate. <b>Sidereal</b> (1.000x) for deep sky/stars, <b>Lunar</b> (0.963x) to keep the fast-orbiting Moon centered indefinitely, <b>Solar</b> (0.997x) for Sun observation with filter, or <b>King</b> for refraction-gradient compensation.</td></tr>
+        <tr><td><b>Tracking Rate (Sidereal, Lunar, Solar, King)</b></td><td>--</td><td><b>Multi-Rate Kinematics:</b> Selects celestial drive rate. <b>Sidereal</b> (15.041&quot;/s) for deep sky/stars, <b>Lunar</b> (14.492&quot;/s) to keep the fast-orbiting Moon centered indefinitely, <b>Solar</b> (15.000&quot;/s) for Sun observation with filter, or <b>King</b> for refraction-gradient compensation.</td></tr>
         <tr><td><b>Cable Twist & Unwind (0°)</b></td><td>--</td><td><b>Cable-Wrap Prevention:</b> Monitors cumulative turns around the azimuth axis. Clicking <b>Unwind (0°)</b> smoothly slews azimuth back to True North to untangle cables without needing to disconnect.</td></tr>
         <tr><td><b>Simulate Uno</b></td><td>--</td><td>Enables software-only simulation mode for testing without hardware connected.</td></tr>
         </table>
@@ -202,9 +202,15 @@ class HelpGuideDialog(QDialog):
           <li>Enter that number into <b>Settings -> Backlash Steps (Az / Alt)</b>. The software will automatically insert those steps upon direction reversal.</li>
         </ul>
 
-        <h4>3. Solar Safety:</h4>
+        <h4>4. Solar Safety:</h4>
         <ul>
           <li>Never point the telescope at or near the Sun. The software enforces a default <b>15° keep-out angle</b> and will reject any GoTo command directed inside this zone.</li>
+        </ul>
+
+        <h4>5. Date-Wise Pointing Logs:</h4>
+        <ul>
+          <li>All GoTo, Sync, Jog, Park, and Refusal events are recorded cleanly in a single canonical <code>logs/</code> directory.</li>
+          <li>Daily CSV logs are saved to <code>logs/pointing_log_YYYY-MM-DD.csv</code>, alongside a unified multi-sheet workbook at <code>logs/pointing_log.xlsx</code> with one worksheet per observation date.</li>
         </ul>
         """)
         tabs.addTab(t5, "5. Hardware & Troubleshooting")
@@ -242,6 +248,12 @@ class HelpGuideDialog(QDialog):
           <li><b>Sync Tone (G5):</b> Crisp confirmation tone when target synchronization and coordinate calibration succeed.</li>
           <li><b>Warning / Refusal Tone (D4):</b> Cautionary alert if a GoTo command violates zenith limits or the 15° Solar keep-out safety boundary.</li>
           <li>Audio cues run asynchronously on a background thread and can be muted at any time via the <b>Audio</b> checkbox.</li>
+        </ul>
+
+        <h4>4. Mobile Web Bridge &amp; Remote Control (Port 8080):</h4>
+        <ul>
+          <li>Custom GoTo starts an embedded REST &amp; telemetry server (<code>src/web_bridge.py</code>) on <code>127.0.0.1:8080</code> by default for the companion Next.js web controller (<code>web/</code>).</li>
+          <li>For remote Wi-Fi or Vercel access, configure <code>web_server_host</code> (<code>&quot;0.0.0.0&quot;</code> for LAN or keep <code>&quot;127.0.0.1&quot;</code> behind an HTTPS tunnel) and set a strong secret in <code>web_server_token</code> inside <code>telescope_config.json</code>.</li>
         </ul>
         """)
         tabs.addTab(t6, "6. Sky Tour & Night Vision")

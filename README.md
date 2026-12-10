@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Release-v4.0-0284c7?style=for-the-badge&logo=github" alt="Release v4.0" />
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078d4?style=for-the-badge&logo=windows" alt="Platform Windows" />
   <img src="https://img.shields.io/badge/GUI-PyQt6%20Fluent-10b981?style=for-the-badge&logo=qt" alt="PyQt6 Fluent" />
-  <img src="https://img.shields.io/badge/Web_Client-Next.js%2015-black?style=for-the-badge&logo=next.js" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/Web_Client-Next.js%2016-black?style=for-the-badge&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/Python-3.12-38bdf8?style=for-the-badge&logo=python" alt="Python 3.12" />
   <img src="https://img.shields.io/badge/Hardware-Arduino%20Uno-00979d?style=for-the-badge&logo=arduino" alt="Arduino Uno" />
   <img src="https://img.shields.io/badge/Night%20Vision-Pure%20Red%20OLED-ef4444?style=for-the-badge" alt="Night Vision" />
@@ -70,12 +70,12 @@ Commercial computerized GoTo mounts incur substantial costs, operate on closed p
 This framework delivers a full mechatronic stack:
 - **Kinematics & Astrometry Engine**: Computes high-precision celestial coordinates using Jean Meeus ephemeris algorithms, precession to epoch J2000, and atmospheric refraction correction.
 - **Embedded Arduino Driver**: Drives three 28BYJ-48 stepper motors (Azimuth, Altitude, Motorized Focuser) through ULN2003 Darlington transistor arrays using non-blocking multi-axis acceleration profiling.
-- **Dual Supervisory Interfaces**: A native Windows 11 Fluent desktop suite (PyQt6) featuring true OLED Pure-Red Night Vision alongside a mobile-first Next.js 15 web client communicating via an embedded HTTP/REST bridge.
+- **Dual Supervisory Interfaces**: A native Windows 11 Fluent desktop suite (PyQt6) featuring true OLED Pure-Red Night Vision alongside a mobile-first Next.js 16 web client communicating via an embedded HTTP/REST bridge.
 
 ### Project Objectives
-- Achieve smooth tracking across Sidereal ($15.041''/\text{s}$), Lunar ($14.685''/\text{s}$), Solar ($15.000''/\text{s}$), and King rates.
+- Achieve smooth tracking across Sidereal ($15.041''/\text{s}$), Lunar ($14.492''/\text{s}$), Solar ($15.000''/\text{s}$), and King rates.
 - Maintain high-speed 20–25 Hz telemetry feedback with jitter-free tabular rendering.
-- Integrate active safety protocols: solar keep-out zone barrier and cable anti-wrap unwinding.
+- Integrate active safety protocols: solar keep-out zone barrier, cable anti-wrap unwinding, and Bearer-token-authenticated HTTP control.
 - Provide zero-install mobile tablet control across local Wi-Fi networks.
 
 ### Intended Applications & Use Cases
@@ -93,10 +93,10 @@ This framework delivers a full mechatronic stack:
 - **Vector Polar Sky Radar**: Hardware-accelerated `QPainter` widget projecting mount reticle, target reticle, altitude rings, and solar keep-out buffer.
 - **Motorized AutoFocus & V-Curve**: Fine-step jogging, absolute focus positioning, and automated parabolic V-curve focus calibration routines.
 
-### Cross-Platform Next.js 15 Web Controller (`web/`)
-- **Zero-Install Mobile Interface**: Control the telescope from any smartphone or tablet connected to the local network without installing client-side drivers.
+### Cross-Platform Next.js 16 Web Controller (`web/`)
+- **Zero-Install Mobile Interface**: Control the telescope from any smartphone or tablet connected to the local network or a secure tunnel without installing client-side drivers.
 - **Touch-Optimized D-Pad & Jogger**: Responsive virtual touch joystick designed for dark-sky operations with safety hold-to-jog mechanisms.
-- **Embedded REST & Telemetry Server**: Zero-dependency background HTTP server (`src/web_bridge.py`) streaming coordinates, cable status, and slewing feedback.
+- **Embedded REST & Telemetry Server**: Zero-dependency background `ThreadingHTTPServer` (`src/web_bridge.py`) streaming coordinates, cable status, focus position, and slewing feedback with constant-time Bearer authentication and 64 KiB payload bounds.
 
 ### Astrometry & Precision Kinematics
 - **Meeus Ephemeris Engine**: Real-time Greenwich Sidereal Time calculation, precession matrix transformation, and diurnal motion tracking.
@@ -115,14 +115,14 @@ flowchart TD
             ST_SRV["Stellarium TCP Server (Port 10001)"]
             HTTP_CLI["Stellarium HTTP Follower (Port 8090)"]
             WX_SVC["Live Open-Meteo Weather Telemetry"]
-            CORE["AstroTelescopeCore Kinematics Engine<br/>(Astrometry, Meeus Ephemeris, Kinematics)"]
+            CORE["BridgeCore Kinematics Engine<br/>(Astrometry, Meeus Ephemeris, Kinematics)"]
             GUI["PyQt6 Desktop Interface<br/>(Polar Radar, Sky Tour, V-Curve Autofocus, Night Vision)"]
             WEB_BRIDGE["Web Bridge Server (src/web_bridge.py)<br/>(Embedded HTTP REST & Telemetry Server)"]
         end
     end
 
     subgraph WebClient ["Mobile & Field Tablet Client (web/)"]
-        NEXT["Next.js 15 Web Application<br/>(Touch Jogger, Slew Controller, Pure-Red Night Vision)"]
+        NEXT["Next.js 16 Web Application<br/>(Touch Jogger, Slew Controller, Pure-Red Night Vision)"]
     end
 
     subgraph Hardware ["Mount Electronics & Actuators"]
@@ -143,7 +143,7 @@ flowchart TD
     HTTP_CLI <--> CORE
     CORE <--> GUI
     CORE <--> WEB_BRIDGE
-    WEB_BRIDGE <-->|"HTTP / REST API (Port 8765)"| NEXT
+    WEB_BRIDGE <-->|"HTTP / REST API (Port 8080)"| NEXT
     CORE <-->|"USB Serial (115200 baud)"| UNO
     UNO --> ULN_AZ --> M_AZ
     UNO --> ULN_ALT --> M_ALT
@@ -157,11 +157,11 @@ flowchart TD
 ### Programming Languages & Runtimes
 - **Python 3.12**: Core kinematics engine, PyQt6 desktop UI, and embedded web server.
 - **C / C++ (Arduino)**: ATmega328P stepper pulse generation via AccelStepper.
-- **TypeScript & JavaScript**: Next.js 15 mobile web controller application.
+- **TypeScript & JavaScript**: Next.js 16 mobile web controller application.
 
 ### Frameworks & Libraries
-- **Desktop UI**: PyQt6, QPainter, PyInstaller (standalone Windows `.exe` packaging).
-- **Web Frontend**: Next.js 15, React 19, Tailwind CSS, Lucide React.
+- **Desktop UI**: PyQt6, QPainter, OpenPyXL (multi-sheet pointing logs), PyInstaller (standalone Windows `.exe` packaging).
+- **Web Frontend**: Next.js 16, React 19, Tailwind CSS, Lucide React.
 - **Embedded Firmware**: AccelStepper library for multi-axis acceleration profiling.
 - **Astrodynamics**: PyEphem / custom Meeus ephemeris algorithms.
 - **External Services**: Open-Meteo API (cloud cover %, transparency, seeing index).
@@ -180,6 +180,9 @@ Custom-GoTo-Telescope/
 ├── firmware/                        # Microcontroller source code
 │   └── telescope_firmware/
 │       └── telescope_firmware.ino   # Arduino Uno 3-axis stepper controller firmware
+├── logs/                            # Unified canonical pointing logs directory
+│   ├── pointing_log_YYYY-MM-DD.csv  # Daily CSV observation logs
+│   └── pointing_log.xlsx            # Multi-sheet workbook organized date-wise
 ├── scripts/                         # Utility scripts
 │   └── generate_icon.py             # Multi-resolution ICO generator from master PNG
 ├── src/                             # Core Python application architecture (v4.0)
@@ -191,17 +194,19 @@ Custom-GoTo-Telescope/
 │   └── ui/                          # User interface components & styling
 │       ├── theme.py                 # Windows 11 Obsidian & Pure-Red Night Vision stylesheets
 │       ├── app.py                   # Desktop application bootstrapper & DPI scaling
-│       ├── main_window.py           # Primary application window & 20 Hz telemetry HUD
+│       ├── main_window.py           # Primary application window & 25 Hz telemetry HUD
 │       ├── widgets/                 # Polar sky radar & parabolic focus curve widgets
-│       └── dialogs/                 # GoTo, Sky Tour, AutoFocus, Serial Monitor, Settings
-├── tests/                           # Automated unit & verification test suite (23 passing)
+│       └── dialogs/                 # GoTo, Sky Tour, AutoFocus, Serial Monitor, Settings, Help
+├── tests/                           # Automated unit & integration test suite (25 tests)
+│   ├── test_autofocus.py
+│   ├── test_global_shortcuts.py
 │   ├── test_serial_monitor_and_optics.py
 │   ├── test_tonight_best_alignment.py
-│   ├── test_global_shortcuts.py
-│   └── test_verification_suite.py
-├── web/                             # Next.js 15 mobile web controller
+│   ├── test_verification_suite.py
+│   └── test_web_bridge.py
+├── web/                             # Next.js 16 mobile web controller
 │   ├── src/                         # React components, touch jogger, and state stores
-│   ├── package.json                 # Web dependencies (Next.js 15, React 19, Tailwind)
+│   ├── package.json                 # Web dependencies (Next.js 16, React 19, Tailwind)
 │   ├── tailwind.config.ts           # Night vision design tokens
 │   └── tsconfig.json                # TypeScript compiler configuration
 ├── .gitignore                       # Git ignore rules
@@ -230,6 +235,16 @@ Custom-GoTo-Telescope/
 | **Motor Drivers** | 3x ULN2003 Darlington Transistor Boards | High-current coil switching ($5\text{V}$) |
 | **Power Supply** | 5V DC Regulated Power Adapter ($\ge 2.0\text{ A}$) | Dedicated power rail for stepper coils |
 | **PC Interface** | High-Speed USB Cable (FTDI / CH340) | Host serial communication @ 115200 Baud |
+
+#### Arduino Uno Pinout (`telescope_firmware.ino`)
+
+| Signal / Axis | Driver / Switch | Arduino Pins | Notes |
+| :--- | :--- | :--- | :--- |
+| **Azimuth Stepper** | ULN2003 Driver | `D2, D3, D4, D5` | `AccelStepper(HALF4WIRE, 2, 4, 3, 5)` |
+| **Altitude Stepper** | ULN2003 Driver | `D6, D7, D8, D9` | `AccelStepper(HALF4WIRE, 6, 8, 7, 9)` |
+| **Motorized Focuser** | ULN2003 Driver | `D10, D11, D12, A0` | `AccelStepper(HALF4WIRE, 10, 12, 11, A0)` |
+| **Home Limit Switches** | `INPUT_PULLUP` (Active LOW) | `A1` (Alt), `A2` (Az) | Used by `Z ALT` / `Z AZ` homing routines |
+| **Serial Link** | USB (`D0`/`D1`) | `115200 baud, 8-N-1` | 5-second motion watchdog safety timeout |
 
 > [!IMPORTANT]
 > **Power Isolation Rule**: Never power the ULN2003 driver boards directly from the Arduino Uno's 5V pin. Connect an external 5V 2A power supply to the driver boards and tie external Ground to Arduino Ground.
@@ -314,13 +329,13 @@ All shortcuts are monitored via an application-level event filter and function a
 4. Select any celestial target and press **Ctrl + 1** in Stellarium to command the mount to slew.
 
 ### 4. Running the Mobile Web Controller
-1. Ensure `"web_bridge_enabled": true` in `telescope_config.json`.
+1. In `telescope_config.json`, verify `"web_server_enabled": true` (binds to `127.0.0.1:8080` by default). For LAN or remote Vercel access, set `"web_server_token": "<your-secret>"` and optionally `"web_server_host": "0.0.0.0"`.
 2. Start the web server:
    ```powershell
    cd web
    npm run dev
    ```
-3. Access `http://localhost:3000` (or `http://<YOUR_PC_IP>:3000` from your mobile phone or tablet).
+3. Access `http://localhost:3000` (or `http://<YOUR_PC_IP>:3000` / your Vercel deployment URL via Cloudflare Tunnel).
 
 ---
 
@@ -347,24 +362,27 @@ flowchart TD
     AccelStepper --> DriveMotors["Energize ULN2003 Coils -&gt; 28BYJ-48 Steppers"]
     
     DriveMotors --> TrackingLoop["Engage Sidereal Tracking: 15.041 arcsec/sec"]
-    TrackingLoop --> TelemetryStream["Stream 20Hz Telemetry to Desktop &amp; Web Bridge"]
+    TrackingLoop --> TelemetryStream["Stream 25Hz Telemetry to Desktop &amp; Web Bridge"]
 ```
 
 ---
 
 ## 12. API Documentation (Embedded Web Bridge)
 
-The background server in `src/web_bridge.py` exposes REST endpoints on port `8765`:
+The background server in `src/web_bridge.py` exposes REST endpoints on port `8080` (with fallback ports `[8088, 8000, 8888]` if `8080` is occupied). When `"web_server_token"` is configured, all `POST` endpoints require header `Authorization: Bearer <token>`, verified in constant time (`hmac.compare_digest`), and enforce a 64 KiB payload ceiling:
 
 | Endpoint | Method | Payload / Query | Description |
 | :--- | :--- | :--- | :--- |
-| `/api/telemetry` | `GET` | None | Returns live coordinates, tracking rate, cable turns, and solar distance |
-| `/api/mount/goto` | `POST` | `{"az": 180.0, "alt": 45.0, "name": "Target"}` | Commands mount to slew to Alt/Az setpoint |
-| `/api/mount/jog` | `POST` | `{"axis": "az" \| "alt", "dir": 1 \| -1, "deg": 0.5}` | Jogs selected axis by designated degree step |
-| `/api/mount/stop` | `POST` | None | Immediately halts all motor movement |
-| `/api/mount/tracking` | `POST` | `{"enabled": true, "rate": "Sidereal"}` | Toggles celestial tracking and rate mode |
+| `/api/telemetry` | `GET` | None | Returns live Alt/Az, J2000 RA/Dec, tracking state, cable wrap, focus steps, and solar distance |
+| `/api/mount/goto` | `POST` | `{"az": 180.0, "alt": 45.0, "name": "Target"}` | Commands mount through safety interlocks to slew to Alt/Az setpoint |
+| `/api/mount/jog` | `POST` | `{"axis": "az" \| "alt", "dir": 1 \| -1, "deg": 0.5}` | Jogs selected axis by designated step speed (`fine`, `medium`, `coarse`) |
+| `/api/mount/stop` | `POST` | None | Immediately halts all motor movement and tracking |
+| `/api/mount/tracking` | `POST` | `{"enabled": true, "rate": "Sidereal"}` | Toggles celestial tracking and selects tracking rate |
 | `/api/mount/unwind` | `POST` | None | Executes 1-click azimuth cable unwind to 0° North |
-| `/api/mount/focuser` | `POST` | `{"steps": 100, "dir": 1}` | Steps the motorized rack-and-pinion focuser |
+| `/api/mount/focus` | `POST` | `{"steps": 25}` or `{"zero": true}` | Moves motorized focuser or resets focus position to `0` |
+| `/api/mount/home` | `POST` | `{"axis": "alt" \| "az"}` | Slews/homes the selected mount axis |
+| `/api/mount/park` | `POST` | None | Slews mount to configured park coordinates (`park_az_deg`, `park_alt_deg`) |
+| `/api/mount/sync` | `POST` | None | Synchronizes mount optical alignment to current active target |
 
 ---
 
@@ -372,28 +390,31 @@ The background server in `src/web_bridge.py` exposes REST endpoints on port `876
 
 - **Astrometric Precision**: Validated against NOAA and Meeus astronomical ephemeris standards with coordinate discrepancies within $<0.15\text{ arcmin}$.
 - **Retinal Preservation**: High-contrast OLED Pure-Red styling completely eliminates blue/green spectral emissions during dark-sky star parties.
-- **V-Curve Autofocus**: Automatically fits second-order parabolic curves ($y = ax^2 + bx + c$) to identify minimum star half-flux diameter (HFD) focus positions.
-- **Verification Suite**: 23 automated unit tests validating astrometry, theme propagation, and kinematics pass cleanly (`Ran 23 tests, OK`).
+- **V-Curve Autofocus**: Automatically fits second-order parabolic curves ($y = ax^2 + bx + c$) via Cramer's rule solver to locate sub-step Critical Focus Zone (CFZ) vertices.
+- **Verification Suite**: 17 core bridge self-tests (`--selftest`), 65 full system verification assertions (`tests/test_verification_suite.py`), and 25 unit & integration tests across `tests/` pass cleanly.
 
 ---
 
 ## 14. Configuration
 
-Stored in `telescope_config.json`:
+Stored in `telescope_config.json` (template at [`telescope_config.example.json`](telescope_config.example.json)):
 
 ```json
 {
-  "observer_latitude": 13.0827,
-  "observer_longitude": 80.2707,
-  "observer_elevation_m": 15.0,
+  "latitude_deg": 51.4769,
+  "longitude_deg": 0.0,
+  "epoch": "J2000",
+  "apply_refraction": true,
   "serial_port": "COM3",
-  "serial_baud": 115200,
-  "azimuth_steps_per_rev": 4075.772,
-  "altitude_steps_per_rev": 4075.772,
-  "focuser_steps_per_rev": 4075.772,
-  "stellarium_server_port": 10001,
-  "web_bridge_enabled": true,
-  "web_bridge_port": 8765
+  "baud": 115200,
+  "steps_per_deg_az": 113.22,
+  "steps_per_deg_alt": 113.22,
+  "stellarium_host": "127.0.0.1",
+  "stellarium_port": 10001,
+  "web_server_enabled": true,
+  "web_server_host": "127.0.0.1",
+  "web_server_port": 8080,
+  "web_server_token": ""
 }
 ```
 

@@ -19,6 +19,7 @@ import logging
 import math
 import os
 import queue
+import re
 import socket
 import struct
 import sys
@@ -303,6 +304,10 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "log_csv": True,
     "audio_cues_enabled": True,
     "night_mode": False,
+    "web_server_enabled": True,
+    "web_server_host": "127.0.0.1",
+    "web_server_port": 8080,
+    "web_server_token": "",
 }
 
 class Config:
@@ -391,6 +396,8 @@ class Config:
             errors.append("Altitude limits must satisfy -90 <= min < max <= 90 degrees.")
         if self["sun_keepout_deg"] < 0:
             errors.append("Sun keep-out angle must be non-negative.")
+        if "web_server_port" in self.data and not (1024 <= int(self["web_server_port"]) <= 65535):
+            errors.append("Web server port must be between 1024 and 65535.")
         return errors
 
 # ==============================================================================
@@ -1921,6 +1928,31 @@ class BridgeCore:
             self.logger.log("GOTO", target_ra=ra, target_dec=dec, target_alt=alt_slew,
                             target_az=az_angle, az_steps=target_az_steps, alt_steps=target_alt_steps)
         return True
+
+    def slew_to_altaz(self, az_deg: float, alt_deg: float, target_name: str = "Web Target",
+                      solar_confirmed: bool = False) -> Tuple[bool, str]:
+        """Slews telescope safely to topocentric Alt/Az coordinates through full interlocks."""
+        if not self.link or not self.link.is_open or not self.link.latest_telemetry.valid:
+            return False, "Telescope hardware link is not connected"
+
+        t = self.get_time()
+        lat = float(self.config["latitude_deg"])
+        lon = float(self.config["longitude_deg"])
+        use_refr = bool(self.config.get("apply_refraction", True))
+        site_t, site_p = self.get_site_env()
+
+        ra_date, dec_date = altaz_to_radec(
+            alt_deg, az_deg, lat, lon, t,
+            apply_refraction=use_refr, temp_c=site_t, pressure_mbar=site_p,
+        )
+        ra_j2000, dec_j2000 = precess_date_to_j2000(ra_date, dec_date, t)
+        ok = self.on_goto_requested(
+            ra_j2000, dec_j2000, is_j2000=True, predict_flight=False,
+            solar_confirmed=solar_confirmed, target_name=target_name,
+        )
+        if ok:
+            return True, f"Slewing to {target_name} (Az {az_deg:.1f}°, Alt {alt_deg:.1f}°)"
+        return False, "GoTo rejected by altitude limits or solar keep-out safety interlock"
 
     def _tracking_loop(self) -> None:
         """Periodic tracking thread updating target coordinates every tracking_interval_s."""

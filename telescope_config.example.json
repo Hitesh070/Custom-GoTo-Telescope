@@ -5,6 +5,7 @@
   "apply_refraction": true,
   "site_temperature_c": 15.0,
   "site_pressure_mbar": 1013.25,
+  "tracking_rate": "Sidereal",
   "serial_port": "",
   "baud": 115200,
   "simulate": false,
@@ -30,7 +31,7 @@
   "solar_filter_installed": false,
   "tracking_interval_s": 1.0,
   "position_report_interval_s": 0.2,
-  "position_poll_interval_s": 0.2,
+  "position_poll_interval_s": 0.3,
   "jog_deg": {
     "fine": 0.05,
     "medium": 0.5,
@@ -43,5 +44,11 @@
   "park_az_deg": 0,
   "park_alt_deg": 0,
   "az_home_switch": false,
-  "log_csv": true
+  "log_csv": true,
+  "audio_cues_enabled": true,
+  "night_mode": false,
+  "web_server_enabled": true,
+  "web_server_host": "127.0.0.1",
+  "web_server_port": 8080,
+  "web_server_token": ""
 }

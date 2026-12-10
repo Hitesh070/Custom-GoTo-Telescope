@@ -225,7 +225,7 @@ def run_suite():
         sim.alt_pos = 0.0
         sim._update_telemetry()
         t_start = dt.datetime(2026, 11, 2, 22, 0, 0)
-        core.time_fn = lambda: t_start
+        core.time_fn = lambda t=t_start: t
 
         ok = core.on_goto_requested(ra_j, dec_j, is_j2000=True, predict_flight=True)
         if not ok:
@@ -239,7 +239,7 @@ def run_suite():
         sim.az_pos = tgt_az_s
         sim.alt_pos = tgt_alt_s
         sim._update_telemetry()
-        core.time_fn = lambda: t_arrive
+        core.time_fn = lambda t=t_arrive: t
 
         mount_alt, mount_az = core.get_telescope_altaz()
         ra_d_act, dec_d_act = precess_j2000_to_date(ra_j, dec_j, t_arrive)
@@ -281,7 +281,7 @@ def run_suite():
     # Simulate 10 one-minute tracking increments
     for minute in range(1, 11):
         t_track += dt.timedelta(seconds=60)
-        core.time_fn = lambda: t_track
+        core.time_fn = lambda t=t_track: t
         core.update_tracking()
         # Simulated motor completes tracking step update
         sim.az_pos = core.last_sent_steps[0]

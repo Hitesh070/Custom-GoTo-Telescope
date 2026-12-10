@@ -702,9 +702,7 @@ class TonightSkyTourDialog(QDialog):
           - Returns (raJ2000, decJ2000, True) so the mount slews to Stellarium's exact coordinate.
         Returns None if Stellarium is unreachable or target is unrecognized.
         """
-        import urllib.request
         import urllib.parse
-        import json
         import re
 
         host = self.config.get("stellarium_host", "127.0.0.1")
